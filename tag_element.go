@@ -62,8 +62,10 @@ func (e *tagElement) isChildrenInline() bool {
 // write writes a tag to the buffer.
 func (e *tagElement) write(bf *formattedBuffer, isPreviousNodeInline bool) bool {
 	if e.isRaw {
-		if e.parent != nil && !e.parent.isRaw {
-			bf.writeLineFeed()
+		if e.parent == nil || !e.parent.isRaw {
+			if bf.buffer.Len() > 0 {
+				bf.writeLineFeed()
+			}
 			bf.writeIndent()
 			bf.rawMode = true
 			defer func() {

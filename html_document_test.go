@@ -188,3 +188,25 @@ func TestPreformatting(t *testing.T) {
 		t.Errorf("Invalid result. [expected: %s][actual: %s]", expected, actual)
 	}
 }
+
+func TestTopLevelPreformattedTags(t *testing.T) {
+	for _, test := range []struct{ input, want string }{
+		{"<h1>Pre</h1>\n\n<pre>some code</pre>", "<h1>\n  Pre\n</h1>\n<pre>some code</pre>"},
+		{"<pre>  a\n  <b>b</b>  </pre>", "<pre>  a\n  <b>b</b>  </pre>"},
+		{"<pre>a</pre><textarea>  b  </textarea>", "<pre>a</pre>\n<textarea>  b  </textarea>"},
+	} {
+		if got := Format(test.input); got != test.want {
+			t.Errorf("Format(%q) = %q, want %q", test.input, got, test.want)
+		}
+	}
+}
+
+func TestTopLevelPreformattedWrapping(t *testing.T) {
+	old := LineWrapColumn
+	defer func() { LineWrapColumn = old }()
+	LineWrapColumn = 8
+	input := "<pre>an unwrapped line</pre>"
+	if got := Format(input); got != input {
+		t.Errorf("Format(%q) = %q, want %q", input, got, input)
+	}
+}
